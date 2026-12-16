@@ -1,12 +1,13 @@
 /* Service worker: deixa o app funcionando offline.
  * Ao publicar uma nova versão, aumente o número de CACHE para os aparelhos baixarem os arquivos novos. */
-const CACHE = "enxoval-v1.0.0";
+const CACHE = "enxoval-v1.1.0";
 const ARQUIVOS = [
   "./",
   "./index.html",
   "./css/styles.css",
   "./js/data.js",
   "./js/desenvolvimento.js",
+  "./js/quarto.js",
   "./js/app.js",
   "./manifest.webmanifest",
   "./icons/icon.svg",

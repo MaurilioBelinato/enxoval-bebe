@@ -247,3 +247,38 @@ a { color: var(--sec); text-underline-offset: 2px; }
 .cron-botoes .btn { white-space: nowrap; }
 .fraldas-botoes .btn { flex: 1 1 28%; padding: 10px 6px; }
 .semana { scroll-margin-top: 12px; }
+
+/* Quarto isométrico */
+.quarto-card h2 { font-size: 1.1rem; }
+.quarto-pct { font-weight: 800; color: var(--pri); font-size: 1.1rem; }
+.quarto-wrap {
+  margin: 8px -6px 4px; border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 40%, var(--card) 0%, var(--bg2) 100%);
+}
+.quarto-svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.quarto-svg .parte { cursor: pointer; }
+.quarto-svg .parte .cinza { opacity: calc(0.7 * (1 - var(--p))); transition: opacity .9s ease; }
+.quarto-svg .parte .cor { opacity: var(--p); transition: opacity .9s ease; }
+.quarto-svg .parte:hover .cinza { opacity: calc(0.95 * (1 - var(--p))); }
+.quarto-svg .parte.chegou .cor { animation: chegar 1.1s cubic-bezier(.2,.9,.3,1.3); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes chegar {
+  0% { opacity: 0; transform: translateY(-18px) scale(.92); }
+  55% { opacity: 1; transform: translateY(2px) scale(1.02); }
+  100% { opacity: var(--p); transform: none; }
+}
+.quarto-svg .parte.foco .cinza { opacity: .95; }
+.quarto-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.quarto-chips .chip { font-size: .8rem; padding: 5px 10px; min-height: 32px; }
+.quarto-chips .chip b { color: var(--pri); font-weight: 700; }
+.quarto-chips .chip.completo { background: var(--sec-suave); border-color: transparent; }
+.peca-topo { display: flex; align-items: center; gap: 12px; }
+.peca-emoji { font-size: 2.2rem; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--pri-suave); flex: none; }
+.peca-pct { font-size: 2rem; font-weight: 800; color: var(--pri); line-height: 1; }
+.peca-lista { list-style: none; padding: 0; margin: 10px 0 0; max-height: 46vh; overflow: auto; }
+.peca-lista li { border-top: 1px solid var(--borda); padding: 9px 0; }
+.peca-lista label { flex-direction: row; align-items: center; gap: 10px; color: var(--texto); font-size: .93rem; }
+.peca-lista .sem { margin-left: auto; font-size: .75rem; color: var(--mutado); white-space: nowrap; }
+.peca-lista li.feito .txt { color: var(--mutado); text-decoration: line-through; }
+@media (prefers-reduced-motion: reduce) { .quarto-svg .parte.chegou .cor { animation: none; } }
+.quarto-wrap.ampliado { overflow: auto; -webkit-overflow-scrolling: touch; max-height: 70vh; }
+.quarto-wrap.ampliado #quarto { width: 190%; }

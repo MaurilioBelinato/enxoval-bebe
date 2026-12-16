@@ -186,6 +186,9 @@ const CRONOGRAMA = {
     itens: [
       { id: "s18-trocador", t: "c", txt: "Trocador (cômoda com trocador ou trocador portátil)", qtd: "1", nota: "Nunca deixe o bebê sozinho no trocador, nem por um segundo: as quedas são frequentes." },
       { id: "s18-organizadores", t: "c", txt: "Organizadores/cestos para fraldas e roupas", qtd: "2 a 4" },
+      { id: "s18-guarda-roupa", t: "c", txt: "Guarda-roupa ou cômoda com espaço para pendurar e dobrar as roupinhas", qtd: "1", nota: "Pode ser um espaço no armário dos pais nos primeiros meses. Se o móvel for alto, fixe-o na parede para evitar tombamento." },
+      { id: "s18-poltrona", t: "c", txt: "Poltrona de amamentação confortável (opcional)", qtd: "1", nota: "Com encosto firme e braços na altura certa para apoiar o bebê. Nunca durma com o bebê na poltrona: se sentir sono, coloque-o no berço." , f: ["aap-sono"] },
+      { id: "s18-luminaria", t: "c", txt: "Abajur ou luz noturna de luz quente e fraca", qtd: "1", nota: "Ajuda nas mamadas e trocas da madrugada sem despertar demais o bebê. Mantenha os fios fora do alcance do berço." },
       { id: "s18-morfo", t: "s", txt: "Agendar o ultrassom morfológico do 2º trimestre (em geral entre 20 e 24 semanas)", f: ["ms-caderneta-gestante", "febrasgo"] }
     ]
   },

@@ -3,10 +3,13 @@
 Um app web simples, bonito e **100% offline** para acompanhar a gestação e os primeiros meses do bebê:
 
 - 🤰 **Como está o bebê**: semana de gestação, tamanho, peso aproximado, **fruta de comparação** e o que está se desenvolvendo, semana a semana (da 4ª à 42ª).
+- 🏠 **Quarto do bebê em vista isométrica**: um quarto em cores neutras que vai sendo "mobiliado" conforme vocês compram. Cada item aparece **apagado** enquanto falta e ganha **cor** (com animação) quando é marcado como comprado. Ao tocar em um objeto aparece a **% comprada** daquele conjunto: pilha de fraldas, guarda-roupa com as roupinhas, trocador com pomada, algodão, lenços etc.
 - 🧺 **Enxoval semana a semana**: o que **comprar**, o que **preparar** e os lembretes de **saúde** de cada semana (da 12ª à 40ª), com quantidades sugeridas, explicações e fontes. Depois vem um checklist para as primeiras semanas do bebê.
 - 🍼 **Mamadas**: cronômetro com um toque (esquerdo/direito, trocar lado, pausar), **registro rápido** de mamadas que já aconteceram, sugestão do próximo lado, contagem por dia e nas últimas 24 h, intervalos, gráfico de 7 dias e controle de **fraldas**.
 - 📲 **Atalho na tela inicial** (iPhone e Android) e **atalhos com ação pronta** (ex.: um toque para iniciar a mamada pelo lado sugerido).
 - 🔒 **Privacidade**: sem conta, sem servidor, sem rastreamento. Os dados ficam só no aparelho, com backup em JSON e exportação das mamadas em CSV.
+
+<p align="center"><img src="docs/tela-quarto.png" width="420" alt="Quarto do bebê em vista isométrica sendo montado"></p>
 
 <p align="center">
   <img src="docs/tela-bebe.png" width="230" alt="Tela Bebê: semana, fruta e tamanho">
@@ -94,6 +97,13 @@ Dê um nome (ex.: "Mamada") e toque em **Adicionar à Tela de Início**. Também
 
 **🤰 Bebê:** mostra a idade gestacional, a fruta, o comprimento, o peso e o marco da semana. As setas ‹ › comparam outras semanas. A barra mostra o progresso da gestação, os dias que faltam e uma dica de roupas conforme a **estação em que o bebê vai nascer** (hemisfério sul).
 
+**🏠 Quarto do bebê** (no topo da aba Enxoval):
+- Cada móvel ou objeto do desenho está ligado a um item do enxoval. Apagado = falta comprar; colorido = comprado.
+- Toque em um objeto (ou nos botões abaixo do desenho) para ver a **porcentagem comprada** daquele conjunto e marcar os itens ali mesmo. Ao fechar, os itens novos "chegam" ao quarto com uma animação.
+- Conjuntos: guarda-roupa e roupinhas (bodies RN/P, macacões, calças, casaquinhos, meias, touquinhas, fraldas de pano, saco de dormir, cueiros), berço (berço, colchão, lençol), trocador e higiene (cômoda, sabonete, álcool 70%, algodão, lenços, pomada, termômetro, escova, tesourinha), pilha de fraldas (RN, P, M), banho (banheira, toalha, termômetro), cantinho da amamentação (poltrona, almofada, manta), luz noturna, passeio (carrinho, bolsa, sling), bebê-conforto, cestos, lixeira e mala da maternidade.
+- **🔍 Ampliar** aumenta o desenho para ver os detalhes. Dá para arrastar para os lados.
+- O berço fica **vazio de propósito**, só com o lençol: é a recomendação de sono seguro.
+
 **🧺 Enxoval:**
 - A semana atual (📍) abre automaticamente. Itens não feitos de semanas anteriores aparecem em **⏰ Pendentes**.
 - Toque em **ⓘ** para ver a explicação, as fontes e o campo **R$** do valor pago. O total gasto aparece no topo.
@@ -140,6 +150,7 @@ enxoval-bebe/
 ├── js/
 │   ├── data.js            # Cronograma do enxoval, checklist pós-nascimento, fontes
 │   ├── desenvolvimento.js # Tamanho, peso, fruta e marco de cada semana
+│   ├── quarto.js          # Quarto isométrico (SVG gerado por código) ligado aos itens
 │   └── app.js             # Lógica: gestação, enxoval, cronômetro, mamadas, backup, atalhos
 ├── manifest.webmanifest   # Instalação como app e atalhos do ícone (Android)
 ├── sw.js                  # Service worker: funciona offline
@@ -154,6 +165,7 @@ Sem frameworks e sem dependências: dá para abrir e editar com qualquer editor.
 ## 7. Personalizar e contribuir
 
 - **Mudar ou adicionar itens do enxoval:** edite `js/data.js`. Cada item tem `id` (único e estável, porque o progresso é salvo por ele), `t` (`c` comprar, `p` preparar, `s` saúde), `txt`, e opcionalmente `qtd`, `nota` e `f` (ids das fontes).
+- **Quarto:** em `js/quarto.js`, cada objeto é desenhado com `parte("peça", ["id-do-item"], desenho)`. Para ligar um objeto a outro item, troque o id. A paleta fica no objeto `COR`.
 - **Cores:** variáveis no topo de `css/styles.css` (`--pri` rosé, `--sec` sálvia, `--bg` creme).
 - **Publicar uma atualização:** depois de alterar arquivos, aumente a versão em `sw.js` (`const CACHE = "enxoval-v1.0.1"`) para os celulares baixarem a versão nova.
 - Sugestões e correções de conteúdo são bem-vindas via *Issues* e *Pull Requests*. Inclua a fonte quando for uma recomendação de saúde.

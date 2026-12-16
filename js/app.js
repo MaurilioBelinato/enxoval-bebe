@@ -301,6 +301,7 @@
 
   function renderEnxoval() {
     renderTopo();
+    renderQuarto();
     const g = gestacao();
     const semAtual = g ? g.semanas : null;
 
@@ -359,7 +360,75 @@
       </details>`;
   }
 
+  /* ---------- Quarto isométrico ---------- */
+  const chegouIds = new Set();      // itens recém-marcados → animação de "chegada" no quarto
+  let pecasQuarto = [];
+  let pecaAberta = null;
+  const marcadosNoDialogo = new Set();
+  const INDICE = (() => {
+    const m = new Map();
+    Object.entries(CRONOGRAMA).forEach(([sem, b]) => b.itens.forEach(i => m.set(i.id, { ...i, semana: Number(sem) })));
+    POS_NASCIMENTO.itens.forEach(i => m.set(i.id, { ...i, semana: null }));
+    return m;
+  })();
+
+  function marcar(id, valor) {
+    S.checks[id] = { ...(S.checks[id] || {}), feito: valor, em: Date.now() };
+    if (valor) chegouIds.add(id);
+    salvar(); vibrar(valor ? 25 : 10);
+  }
+
+  function renderQuarto() {
+    if (typeof Quarto === "undefined") return;
+    const r = Quarto.render(feito, chegouIds);
+    chegouIds.clear();
+    pecasQuarto = r.pecas;
+    $("#quarto").innerHTML = r.svg;
+    const todos = new Set(r.pecas.flatMap(p => p.itens));
+    const nFeitos = [...todos].filter(feito).length;
+    const pct = todos.size ? Math.round(nFeitos / todos.size * 100) : 0;
+    $("#quarto-pct").textContent = pct + "%";
+    $("#quarto-sub").textContent = pct === 100
+      ? "Quarto completo! Tudo pronto para receber o bebê. 🎉"
+      : `${nFeitos} de ${todos.size} itens do quarto comprados. Toque em um móvel ou objeto para ver o progresso e marcar o que já tem.`;
+    $("#quarto-chips").innerHTML = r.pecas.map(p =>
+      `<button class="chip ${p.pct === 100 ? "completo" : ""}" data-peca-chip="${p.id}">${p.emoji} ${esc(p.nome)} <b>${p.pct}%</b></button>`).join("");
+    if (pecaAberta && $("#dlg-peca").open) renderPeca(pecaAberta);
+  }
+
+  function renderPeca(id) {
+    const p = pecasQuarto.find(x => x.id === id);
+    if (!p) return;
+    const itens = p.itens.map(i => INDICE.get(i)).filter(Boolean)
+      .sort((a, b) => (a.semana ?? 99) - (b.semana ?? 99));
+    const msg = p.pct === 100 ? "Completo! 🎉" : p.pct === 0 ? "Nada comprado ainda" : `${p.feitos} de ${p.itens.length} itens`;
+    $("#peca-conteudo").innerHTML = `
+      <div class="peca-topo">
+        <div class="peca-emoji">${p.emoji}</div>
+        <div style="flex:1"><h3 style="margin:0">${esc(p.nome)}</h3><span class="pequeno mutado">${msg}</span></div>
+        <div class="peca-pct">${p.pct}%</div>
+      </div>
+      <div class="barra"><span style="width:${p.pct}%"></span></div>
+      <ul class="peca-lista">
+        ${itens.map(i => `<li class="${feito(i.id) ? "feito" : ""}"><label>
+          <input type="checkbox" data-peca-check="${esc(i.id)}" ${feito(i.id) ? "checked" : ""}>
+          <span><span class="txt">${esc(i.txt)}</span>${i.qtd ? `<br><span class="qtd pequeno" style="color:var(--sec);font-weight:600">Qtd.: ${esc(i.qtd)}</span>` : ""}</span>
+          <span class="sem">${i.semana ? "sem " + i.semana : "pós-parto"}</span>
+        </label></li>`).join("")}
+      </ul>`;
+  }
+  function abrirPeca(id) {
+    pecaAberta = id;
+    renderPeca(id);
+    $$("#quarto .parte").forEach(g => g.classList.toggle("foco", g.dataset.peca === id));
+    $("#dlg-peca").showModal();
+  }
+
   function onEnxovalClick(e) {
+    const parteEl = e.target.closest("#quarto .parte");
+    if (parteEl) { abrirPeca(parteEl.dataset.peca); return; }
+    const chip = e.target.closest("[data-peca-chip]");
+    if (chip) { abrirPeca(chip.dataset.pecaChip); return; }
     const info = e.target.closest("[data-info]");
     if (info) {
       const mais = info.closest(".item").querySelector(".item-mais");
@@ -378,8 +447,7 @@
     const chk = e.target.closest("[data-check]");
     if (chk) {
       const id = chk.dataset.check;
-      S.checks[id] = { ...(S.checks[id] || {}), feito: chk.checked, em: Date.now() };
-      salvar(); vibrar();
+      marcar(id, chk.checked);
       // atualiza só a aparência para não fechar os blocos abertos
       chk.closest(".item").classList.toggle("feito", chk.checked);
       atualizarContagensEnxoval();
@@ -787,6 +855,26 @@
     $("#aba-enxoval").addEventListener("change", onEnxovalChange);
     $$(".filtros .chip[data-filtro]").forEach(b => b.addEventListener("click", () => { S.prefs.filtro = b.dataset.filtro; salvar(); renderEnxoval(); }));
     $("#ocultar-feitos").addEventListener("change", e => { S.prefs.ocultarFeitos = e.target.checked; salvar(); renderEnxoval(); });
+    $("#btn-zoom").addEventListener("click", () => {
+      const w = $("#quarto-wrap");
+      const amp = w.classList.toggle("ampliado");
+      $("#btn-zoom").textContent = amp ? "↩︎ Reduzir" : "🔍 Ampliar";
+      if (amp) { w.scrollLeft = (w.scrollWidth - w.clientWidth) / 2; w.scrollTop = (w.scrollHeight - w.clientHeight) / 2; }
+    });
+    $("#dlg-peca").addEventListener("change", e => {
+      const c = e.target.closest("[data-peca-check]");
+      if (!c) return;
+      marcar(c.dataset.pecaCheck, c.checked);
+      if (c.checked) marcadosNoDialogo.add(c.dataset.pecaCheck); else marcadosNoDialogo.delete(c.dataset.pecaCheck);
+      atualizarContagensEnxoval();
+      if (c.checked) toast("Comprado! Veja ele ganhar cor no quarto 💗");
+    });
+    // Ao fechar, o quarto mostra a animação de "chegada" dos itens marcados no diálogo
+    $("#dlg-peca").addEventListener("close", () => {
+      pecaAberta = null;
+      if (marcadosNoDialogo.size) { marcadosNoDialogo.forEach(id => chegouIds.add(id)); marcadosNoDialogo.clear(); renderQuarto(); }
+      else $$("#quarto .parte.foco").forEach(g => g.classList.remove("foco"));
+    });
     $("#form-item").addEventListener("submit", e => {
       e.preventDefault();
       const fd = new FormData(e.target);
