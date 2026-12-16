@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Enxoval &amp; Mamadas</title>
+  <meta name="description" content="Cronograma de enxoval semana a semana, desenvolvimento do bebê e registro de mamadas. Funciona offline, dados ficam só no seu aparelho.">
+  <meta name="theme-color" content="#f6efe9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1a1f" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Enxoval">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <h1 id="titulo-app">Enxoval &amp; Mamadas</h1>
+    <p id="subtitulo" class="sub"></p>
+  </header>
+
+  <main>
+    <!-- ===================== ABA BEBÊ ===================== -->
+    <section id="aba-bebe" class="aba" data-aba="bebe" aria-labelledby="tab-bebe">
+      <div id="sem-config" class="card destaque" hidden>
+        <h2>Vamos começar 👶</h2>
+        <p>Informe a <b>DUM</b> (data da última menstruação) <i>ou</i> a <b>DPP</b> (data provável do parto) para o app calcular a semana de gestação.</p>
+        <form id="form-inicio" class="form-grid">
+          <label>DUM <input type="date" name="dum"></label>
+          <label>ou DPP <input type="date" name="dpp"></label>
+          <label class="full">Nome do bebê (opcional) <input type="text" name="nome" maxlength="40" placeholder="Ex.: Helena"></label>
+          <button class="btn primario full" type="submit">Salvar</button>
+        </form>
+      </div>
+
+      <div id="painel-bebe" hidden>
+        <div class="card bebe-card">
+          <div class="fruta" id="fruta-emoji" aria-hidden="true">🍋</div>
+          <div class="bebe-info">
+            <p class="ig" id="ig-texto"></p>
+            <p class="fruta-nome" id="fruta-nome"></p>
+            <div class="medidas">
+              <div><span class="valor" id="medida-cm">—</span><span class="rot" id="medida-cm-rot">comprimento</span></div>
+              <div><span class="valor" id="medida-g">—</span><span class="rot">peso aprox.</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="card marco" id="marco-texto"></p>
+
+        <div class="card">
+          <div class="linha-entre">
+            <span id="trimestre-texto"></span>
+            <span id="faltam-texto" class="mutado"></span>
+          </div>
+          <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="40" id="barra-gestacao"><span></span></div>
+          <p class="mutado pequeno" id="clima-dica"></p>
+        </div>
+
+        <div class="card">
+          <h3>Comparar semanas</h3>
+          <div class="nav-semana">
+            <button class="btn icone" id="sem-ant" aria-label="Semana anterior">‹</button>
+            <span id="sem-ver">Semana —</span>
+            <button class="btn icone" id="sem-prox" aria-label="Próxima semana">›</button>
+          </div>
+          <p class="mutado pequeno">Valores médios e aproximados — cada bebê cresce no próprio ritmo. As medidas do seu ultrassom são as que valem. Até a 19ª semana a medida é cabeça–nádegas; a partir da 20ª, cabeça–pés.</p>
+        </div>
+
+        <div class="card" id="resumo-semana"></div>
+      </div>
+
+      <div id="painel-nascido" class="card destaque" hidden></div>
+    </section>
+
+    <!-- ===================== ABA ENXOVAL ===================== -->
+    <section id="aba-enxoval" class="aba" data-aba="enxoval" hidden>
+      <div class="card">
+        <div class="linha-entre">
+          <b>Progresso do enxoval</b><span id="enx-pct">0%</span>
+        </div>
+        <div class="barra" id="enx-barra"><span></span></div>
+        <p class="mutado pequeno" id="enx-gasto"></p>
+      </div>
+
+      <div class="filtros" role="group" aria-label="Filtros">
+        <button class="chip ativo" data-filtro="todos">Todos</button>
+        <button class="chip" data-filtro="c">🛒 Comprar</button>
+        <button class="chip" data-filtro="p">📋 Preparar</button>
+        <button class="chip" data-filtro="s">🩺 Saúde</button>
+        <label class="chip toggle"><input type="checkbox" id="ocultar-feitos"> Ocultar feitos</label>
+      </div>
+
+      <div id="enx-atrasados"></div>
+      <div id="enx-lista"></div>
+
+      <details class="card">
+        <summary><b>➕ Adicionar item próprio</b></summary>
+        <form id="form-item" class="form-grid">
+          <label class="full">Descrição <input name="txt" required maxlength="120" placeholder="Ex.: Móbile"></label>
+          <label>Semana <input name="semana" type="number" min="4" max="42" required></label>
+          <label>Tipo
+            <select name="t"><option value="c">Comprar</option><option value="p">Preparar</option><option value="s">Saúde</option></select>
+          </label>
+          <label class="full">Quantidade (opcional) <input name="qtd" maxlength="30"></label>
+          <button class="btn primario full">Adicionar</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- ===================== ABA MAMADAS ===================== -->
+    <section id="aba-mamadas" class="aba" data-aba="mamadas" hidden>
+      <!-- Cronômetro -->
+      <div class="card" id="cronometro">
+        <div class="cron-display" id="cron-tempo" aria-live="polite">00:00</div>
+        <p class="cron-status mutado" id="cron-status">Toque no lado para começar</p>
+        <p class="sugestao" id="sugestao-lado"></p>
+        <div class="cron-botoes" id="cron-idle">
+          <button class="btn grande lado" data-iniciar="E">Esquerdo<br><small>iniciar</small></button>
+          <button class="btn grande lado" data-iniciar="D">Direito<br><small>iniciar</small></button>
+        </div>
+        <div class="cron-botoes" id="cron-ativo" hidden>
+          <button class="btn grande" id="btn-trocar">🔄 Trocar lado</button>
+          <button class="btn grande" id="btn-pausar">⏸ Pausar</button>
+          <button class="btn grande primario" id="btn-finalizar">✓ Finalizar</button>
+          <button class="btn texto" id="btn-cancelar">Descartar</button>
+        </div>
+        <p class="pequeno mutado" id="cron-lados"></p>
+      </div>
+
+      <!-- Registro rápido -->
+      <details class="card" id="registro-rapido">
+        <summary><b>⚡ Registro rápido</b> <span class="mutado pequeno">(mamada que já aconteceu)</span></summary>
+        <form id="form-rapido">
+          <div class="seg" role="radiogroup" aria-label="Tipo">
+            <label><input type="radio" name="lado" value="E" checked><span>Esquerdo</span></label>
+            <label><input type="radio" name="lado" value="D"><span>Direito</span></label>
+            <label><input type="radio" name="lado" value="A"><span>Ambos</span></label>
+            <label><input type="radio" name="lado" value="M"><span>Mamadeira</span></label>
+          </div>
+          <p class="pequeno mutado">Duração (toque para somar):</p>
+          <div class="chips-min">
+            <button type="button" class="chip" data-min="1">+1</button>
+            <button type="button" class="chip" data-min="5">+5</button>
+            <button type="button" class="chip" data-min="10">+10</button>
+            <button type="button" class="chip" data-min="15">+15</button>
+            <button type="button" class="chip" data-min="0">zerar</button>
+          </div>
+          <div class="form-grid">
+            <label>Minutos <input type="number" name="min" min="0" max="240" inputmode="numeric" value="10"></label>
+            <label>Terminou às <input type="time" name="hora"></label>
+            <label class="full" id="campo-ml" hidden>Volume (ml) <input type="number" name="ml" min="0" max="500" inputmode="numeric"></label>
+            <label class="full">Observação <input name="obs" maxlength="100" placeholder="opcional"></label>
+          </div>
+          <button class="btn primario full">Salvar mamada</button>
+        </form>
+      </details>
+
+      <!-- Fraldas -->
+      <div class="card">
+        <div class="linha-entre"><b>Fraldas hoje</b><span class="mutado pequeno" id="fraldas-resumo"></span></div>
+        <div class="cron-botoes fraldas-botoes">
+          <button class="btn" data-fralda="xixi">💧 Xixi</button>
+          <button class="btn" data-fralda="coco">💩 Cocô</button>
+          <button class="btn" data-fralda="ambos">💧💩 Ambos</button>
+        </div>
+      </div>
+
+      <!-- Resumo do dia -->
+      <div class="card">
+        <div class="nav-semana">
+          <button class="btn icone" id="dia-ant" aria-label="Dia anterior">‹</button>
+          <span id="dia-label">Hoje</span>
+          <button class="btn icone" id="dia-prox" aria-label="Próximo dia">›</button>
+        </div>
+        <div class="stats" id="stats-dia"></div>
+        <p class="pequeno" id="ref-24h"></p>
+        <ul class="lista-mamadas" id="lista-mamadas"></ul>
+      </div>
+
+      <div class="card">
+        <h3>Últimos 7 dias</h3>
+        <div class="grafico" id="grafico-7d" role="img" aria-label="Mamadas por dia nos últimos 7 dias"></div>
+      </div>
+
+      <details class="card">
+        <summary><b>ℹ️ Orientações e embasamento</b></summary>
+        <div id="info-mamadas"></div>
+      </details>
+    </section>
+
+    <!-- ===================== ABA AJUSTES ===================== -->
+    <section id="aba-ajustes" class="aba" data-aba="ajustes" hidden>
+      <div class="card">
+        <h2>Gestação e bebê</h2>
+        <form id="form-config" class="form-grid">
+          <label>DUM <input type="date" name="dum"></label>
+          <label>ou DPP <input type="date" name="dpp"></label>
+          <label class="full">Nome do bebê <input name="nome" maxlength="40"></label>
+          <label class="full">Data de nascimento (quando nascer) <input type="date" name="nascimento"></label>
+          <button class="btn primario full">Salvar</button>
+        </form>
+        <p class="pequeno mutado">Se você informar a DUM e a DPP, a DPP tem prioridade (normalmente vem corrigida pelo ultrassom).</p>
+      </div>
+
+      <div class="card">
+        <h2>Backup e exportação</h2>
+        <p class="pequeno mutado">Os dados ficam <b>somente neste aparelho/navegador</b>. Faça backups de vez em quando — se o navegador apagar os dados do site, eles não podem ser recuperados.</p>
+        <div class="cron-botoes">
+          <button class="btn" id="btn-backup">💾 Baixar backup (.json)</button>
+          <button class="btn" id="btn-csv">📊 Exportar mamadas (.csv)</button>
+          <label class="btn">📂 Restaurar backup<input type="file" id="input-restaurar" accept="application/json,.json" hidden></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Atalhos</h2>
+        <p class="pequeno">Abra este app com uma ação já pronta. Útil para criar atalhos no iPhone (app Atalhos) ou no Android.</p>
+        <ul class="pequeno lista-links" id="lista-atalhos"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Fontes e embasamento</h2>
+        <div id="lista-fontes" class="pequeno"></div>
+      </div>
+
+      <div class="card">
+        <h2>Zona de perigo</h2>
+        <button class="btn perigo" id="btn-zerar">Apagar todos os dados</button>
+      </div>
+
+      <p class="pequeno mutado aviso">Este app é uma ferramenta de organização e não substitui o acompanhamento de pré-natal, de pediatria ou de consultoria em amamentação. Em caso de dúvida ou sinal de alerta, procure a equipe de saúde.</p>
+    </section>
+  </main>
+
+  <nav class="abas" role="tablist">
+    <button role="tab" id="tab-bebe" data-ir="bebe" aria-selected="true"><span>🤰</span>Bebê</button>
+    <button role="tab" id="tab-enxoval" data-ir="enxoval"><span>🧺</span>Enxoval</button>
+    <button role="tab" id="tab-mamadas" data-ir="mamadas"><span>🍼</span>Mamadas</button>
+    <button role="tab" id="tab-ajustes" data-ir="ajustes"><span>⚙️</span>Ajustes</button>
+  </nav>
+
+  <!-- Diálogo de edição de mamada -->
+  <dialog id="dlg-mamada">
+    <form method="dialog" id="form-editar" class="form-grid">
+      <h3 class="full">Editar mamada</h3>
+      <label class="full">Início <input type="datetime-local" name="inicio" required></label>
+      <label>Esquerdo (min) <input type="number" name="minE" min="0" max="240" step="0.5"></label>
+      <label>Direito (min) <input type="number" name="minD" min="0" max="240" step="0.5"></label>
+      <label>Mamadeira (min) <input type="number" name="minM" min="0" max="240" step="0.5"></label>
+      <label>Volume (ml) <input type="number" name="ml" min="0" max="500"></label>
+      <label class="full">Observação <input name="obs" maxlength="100"></label>
+      <div class="full linha-entre">
+        <button class="btn perigo" value="excluir" type="submit">Excluir</button>
+        <span>
+          <button class="btn" value="cancelar" type="submit" formnovalidate>Cancelar</button>
+          <button class="btn primario" value="salvar" type="submit">Salvar</button>
+        </span>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/desenvolvimento.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#f8e5ea"/>
+  <circle cx="256" cy="256" r="178" fill="#d48a9c"/>
+  <!-- body de bebê -->
+  <path d="M200 150 q56 44 112 0 l70 36 l-26 62 l-34 -12 v132 q0 24 -24 30 l-20 6 q-22 6 -22 -14 h-0 q0 20 -22 14 l-20 -6 q-24 -6 -24 -30 v-132 l-34 12 l-26 -62 z" fill="#fffaf6"/>
+  <path d="M232 168 q24 16 48 0" stroke="#d48a9c" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M256 250 c-14 -22 -46 -10 -36 14 c6 14 36 32 36 32 s30 -18 36 -32 c10 -24 -22 -36 -36 -14z" fill="#7fa898"/>
+</svg>
